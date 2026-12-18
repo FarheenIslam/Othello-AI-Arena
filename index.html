@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07110e"><title>Othello AI Arena — Sovereign Clash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./src/styles.css"><script type="module" src="./src/app.js"></script>
+</head><body>
+<div class="ambient a1"></div><div class="ambient a2"></div>
+<div class="shell">
+<header class="top"><div class="brand"><div class="mark">◈</div><div><b>OTHELLO <span>ARENA</span></b><small>SOVEREIGN CLASH · CSE 4383</small></div></div><div class="top-right"><span class="live"><i></i> LOCAL ENGINE ONLINE</span><button id="helpBtn" class="ghost">RULES</button></div></header>
+<section class="hero"><div><p class="eyebrow">STRATEGY · ADVERSARIAL SEARCH · EXPERIMENTAL AI</p><h1>Own the <em>corners.</em><br>Command the board.</h1><p class="muted">A research-ready Othello arena powered by Minimax, Alpha-Beta pruning and four independent heuristics.</p></div><div class="hero-kpis"><div><small>BOARD</small><b>8 × 8</b></div><div><small>AI HEURISTICS</small><b>04</b></div><div><small>ROUND ROBIN</small><b>600</b></div></div></section>
+<nav class="tabs"><button class="tab active" data-tab="game">01 · GAME</button><button class="tab" data-tab="tournament">02 · AI TOURNAMENT</button><button class="tab" data-tab="analytics">03 · ANALYTICS</button></nav>
+<section id="gameView" class="view active">
+<div class="game-layout">
+<aside class="panel"><div class="panel-head"><span class="dot"></span> LIVE MATCH <span class="code" id="matchCode">OT-001</span></div>
+<div class="player-card active" id="blackCard"><div class="player-top"><i class="piece black"></i><small>PLAYER 01 · BLACK</small><b id="blackTurn" class="turn">YOUR TURN</b></div><h3 id="blackName">Obsidian</h3><div class="scoreline"><small>BLACK PIECES</small><strong id="blackScore">2</strong></div></div>
+<div class="versus">VS</div>
+<div class="player-card" id="whiteCard"><div class="player-top"><i class="piece white"></i><small>PLAYER 02 · WHITE</small><b id="whiteTurn" class="turn hidden">AI TURN</b></div><h3 id="whiteName">Ivory</h3><div class="scoreline"><small>WHITE PIECES</small><strong id="whiteScore">2</strong></div></div>
+<div class="status"><span id="statusIcon">✦</span><div><small>MATCH STATUS</small><b id="statusText">Black to move</b></div></div>
+<div class="rule"></div><label class="label" for="modeSelect">GAME MODE</label><select id="modeSelect"><option value="local">Local duel · two players</option><option value="humanAI">Human vs AI</option><option value="aiAI">AI vs AI · demo</option></select>
+<label class="label" for="humanColor">HUMAN PLAYS</label><select id="humanColor"><option value="1">Black</option><option value="-1">White</option></select>
+<label class="label" for="heuristicSelect">AI HEURISTIC</label><select id="heuristicSelect"><option value="positional">Positional Weight</option><option value="mobility">Mobility</option><option value="corners">Corner & Edge Control</option><option value="parity">Disk Parity & Endgame</option></select>
+<label class="label" for="depthSelect">MINIMAX DEPTH</label><select id="depthSelect"><option value="2">Depth 2 · Fast</option><option value="3" selected>Depth 3 · Balanced</option><option value="4">Depth 4 · Stronger / slower</option></select>
+<button class="primary full" id="newGame">↻ NEW GAME</button><button class="secondary full" id="undo">↶ UNDO LAST MOVE</button>
+</aside>
+<main class="board-area"><div class="board-head"><div><small class="eyebrow">THE BATTLEFIELD</small><h2>8 × 8 Board</h2></div><div class="legend"><i></i> LEGAL MOVE <span id="turnLabel">BLACK TO MOVE</span></div></div>
+<div class="board-frame"><div class="coords topcoords">ABCDEFGH</div><div class="board-with-coords"><div class="nums">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8</div><div id="board" class="board" role="grid" aria-label="Othello board"></div><div class="nums">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8</div></div><div class="coords bottomcoords">ABCDEFGH</div></div>
+<div class="under-board"><span id="moveCount">00 MOVES</span><span id="emptyCount">60 EMPTY</span><span id="lastMove">OPENING POSITION</span></div></main>
+<aside class="panel right"><div class="panel-head">MATCH CONTROL</div><div class="history-head"><span>MOVE HISTORY</span><b id="historyCount">0</b></div><div id="history" class="history"><p class="empty">Your match timeline appears here.</p></div><div class="rule"></div><div class="tip"><small>✦ STRATEGY TIP</small><p id="tipText">Corners are powerful: once captured, a disk can never be flipped.</p></div></aside>
+</div>
+<div class="panel human-experiment-panel">
+  <div class="panel-head">HUMAN VS AI EXPERIMENT · AUTOMATIC RECORDING</div>
+  <p class="muted">Use “Start next planned match” to follow the assignment experiment. Every completed game is automatically saved in this browser, including the selected heuristic, player colour, final score, duration and move-by-move record. Unfinished games are not counted.</p>
+  <div class="human-metrics">
+    <div class="metric"><small>COMPLETED MATCHES</small><b id="humanCompleted">0 / 40</b><span>Target: 10 against each heuristic</span></div>
+    <div class="metric"><small>HUMAN WINS</small><b id="humanWins">0</b><span>Completed games only</span></div>
+    <div class="metric"><small>AI WINS</small><b id="humanLosses">0</b><span>Completed games only</span></div>
+    <div class="metric"><small>DRAWS</small><b id="humanDraws">0</b><span>Completed games only</span></div>
+  </div>
+  <div id="humanProgressGrid" class="human-progress-grid"></div>
+  <div class="human-actions">
+    <button class="primary" id="nextHumanGame">START NEXT PLANNED MATCH</button>
+    <button class="secondary" id="exportHumanCSV">↓ MATCH RECORDS CSV</button>
+    <button class="secondary" id="exportHumanSummaryCSV">↓ SUMMARY CSV</button>
+    <button class="secondary" id="exportHumanJSON">↓ FULL JSON</button>
+    <button class="secondary" id="exportHumanReport">↓ TEXT REPORT</button>
+    <button class="danger-button" id="clearHumanRecords">CLEAR SAVED RECORDS</button>
+  </div>
+  <p id="humanSaveStatus" class="muted save-status">Auto-save is active in this browser.</p>
+</div>
+</section>
+<section id="tournamentView" class="view">
+<div class="section-intro"><div><p class="eyebrow">EXPERIMENTAL LAB</p><h2>AI vs AI · Round Robin</h2><p class="muted">Every heuristic pair plays 100 games, with colors swapped evenly.</p></div><div class="tournament-controls"><label>Games per pairing<select id="gamesPerPair"><option>10</option><option selected>100</option></select></label><label>Search depth<select id="tournamentDepth"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label></div></div>
+<div class="metric-grid"><div class="metric"><small>PAIRINGS</small><b>06</b><span>4 heuristics, round robin</span></div><div class="metric"><small>PLANNED MATCHES</small><b id="plannedGames">600</b><span>balanced color assignment</span></div><div class="metric"><small>COMPLETED</small><b id="completedGames">0</b><span id="progressLabel">Awaiting experiment</span></div></div>
+<div class="panel experiment"><div class="experiment-top"><div><b>Experimental execution</b><p class="muted">Run the actual game engine; results are not pre-filled.</p></div><button class="primary" id="runTournament">▶ RUN EXPERIMENT</button></div><div class="progress"><span id="progressBar"></span></div><div id="experimentStatus" class="muted">Ready. At depth 2, 600 games should be practical on a typical laptop.</div></div>
+<div class="panel"><div class="panel-head">PAIRWISE RESULTS</div><div class="table-wrap"><table><thead><tr><th>HEURISTIC A</th><th>HEURISTIC B</th><th>A WINS</th><th>B WINS</th><th>DRAWS</th><th>A WIN RATE</th><th>AVG MOVES</th></tr></thead><tbody id="pairResults"><tr><td colspan="7" class="empty">Run the experiment to generate results.</td></tr></tbody></table></div></div>
+</section>
+<section id="analyticsView" class="view">
+<div class="section-intro"><div><p class="eyebrow">MEASURE · COMPARE · EXPLAIN</p><h2>Performance analytics</h2><p class="muted">Only completed simulation data is shown here.</p></div><div class="export-actions"><button class="secondary" id="exportCSV">↓ PAIR SUMMARY CSV</button><button class="secondary" id="exportGameCSV">↓ ALL GAME RECORDS CSV</button><button class="secondary" id="exportJSON">↓ EXPORT JSON</button></div></div>
+<div class="metric-grid"><div class="metric"><small>TOTAL EXPERIMENTAL GAMES</small><b id="analyticsGames">0</b><span>Across all pairings</span></div><div class="metric"><small>BEST WIN RATE</small><b id="bestRate">—</b><span id="bestName">Awaiting results</span></div><div class="metric"><small>AVERAGE AI DECISION</small><b id="avgDecision">—</b><span>Milliseconds per match</span></div></div>
+<div class="panel"><div class="panel-head">HEURISTIC LEADERBOARD</div><div id="leaderboard" class="leaderboard"><p class="empty">No experiment results yet. Run the tournament first.</p></div></div>
+<div class="panel"><div class="panel-head">WIN RATE COMPARISON</div><div id="bars" class="bars"><p class="empty">Charts will appear after the experiment.</p></div></div>
+<div class="panel"><div class="panel-head">HUMAN VS AI · SAVED EXPERIMENT SUMMARY</div><div id="humanStats" class="muted">No completed Human vs AI games recorded yet.</div><div class="table-wrap"><table><thead><tr><th>HEURISTIC</th><th>GAMES</th><th>HUMAN WINS</th><th>AI WINS</th><th>DRAWS</th><th>HUMAN WIN RATE</th><th>HUMAN W-L</th></tr></thead><tbody id="humanSummaryTable"><tr><td colspan="7" class="empty">No results yet.</td></tr></tbody></table></div></div>
+<div class="panel"><div class="panel-head">INDIVIDUAL HUMAN VS AI MATCH LOG</div><div class="table-wrap"><table><thead><tr><th>COMPLETED</th><th>HEURISTIC</th><th>HUMAN COLOUR</th><th>RESULT</th><th>HUMAN–AI SCORE</th><th>MOVES</th></tr></thead><tbody id="humanGameLog"><tr><td colspan="6" class="empty">No completed matches recorded yet.</td></tr></tbody></table></div></div>
+</section>
+<footer><span>OTHELLO AI ARENA · CSE 4383</span><span>Minimax · Alpha-Beta · Four Heuristics</span></footer>
+</div>
+<dialog id="rules"><h2>How to play Othello</h2><p>Place a disk to trap one or more opponent disks in a straight line. Trapped disks flip to your color. If a player has no legal move, their turn is skipped. The game ends when neither player can move. Most disks wins.</p><button class="primary" id="closeRules">UNDERSTOOD</button></dialog>
+<div id="toast" class="toast"></div>
+</body></html>
